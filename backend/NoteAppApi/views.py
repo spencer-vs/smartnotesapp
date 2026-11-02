@@ -720,7 +720,6 @@ def create_daily_timetable(request):
                     start_time=item["start_time"],
                     end_time=item["end_time"],
                     completed=False,
-                    reminder_enabled=False,
                     order=item["order"],
                 )
                 for item in cleaned_items
