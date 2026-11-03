@@ -1489,51 +1489,52 @@ def update_timetable(request, id):
             # 4B. Process activity deletions
             # -----------------------------------------------
             
-                        deleted_item_ids = data.get("deleted_item_ids", [])
+            deleted_item_ids = data.get("deleted_item_ids", [])
             
-                        if not isinstance(deleted_item_ids, list):
-                            return Response(
-                                {"error": "deleted_item_ids must be a list."},
-                                status=status.HTTP_400_BAD_REQUEST,
+            if not isinstance(deleted_item_ids, list):
+                return Response(
+                    {"error": "deleted_item_ids must be a list."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                    )
+            
+            if len(deleted_item_ids) != len(set(deleted_item_ids)):
+                return Response(
+                    {"error": "An activity cannot be deleted more than once."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                    )
+            
+            for item_id in deleted_item_ids:
+            
+                if not isinstance(item_id, int) or isinstance(item_id, bool):
+                    return Response(
+                        {
+                            "error": "Invalid activity ID."},
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+            
+                if item_id not in existing_items:
+                    return Response(
+                        {
+                            "error": (
+                            f"Activity {item_id} does not "
+                            "belong to this timetable."
                             )
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                        )
             
-                        if len(deleted_item_ids) != len(set(deleted_item_ids)):
-                            return Response(
-                                {"error": "An activity cannot be deleted more than once."},
-                                status=status.HTTP_400_BAD_REQUEST,
+                if item_id in seen_ids:
+                    return Response(
+                        {
+                            "error": (
+                            f"Activity {item_id} cannot be "
+                            "edited and deleted at the same time."
                             )
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                        )
             
-                        for item_id in deleted_item_ids:
-            
-                            if not isinstance(item_id, int) or isinstance(item_id, bool):
-                                return Response(
-                                    {"error": "Invalid activity ID."},
-                                    status=status.HTTP_400_BAD_REQUEST,
-                                )
-            
-                            if item_id not in existing_items:
-                                return Response(
-                                    {
-                                        "error": (
-                                            f"Activity {item_id} does not "
-                                            "belong to this timetable."
-                                        )
-                                    },
-                                    status=status.HTTP_400_BAD_REQUEST,
-                                )
-            
-                            if item_id in seen_ids:
-                                return Response(
-                                    {
-                                        "error": (
-                                            f"Activity {item_id} cannot be "
-                                            "edited and deleted at the same time."
-                                        )
-                                    },
-                                    status=status.HTTP_400_BAD_REQUEST,
-                                )
-            
-                            planned_items.pop(item_id, None)
+                planned_items.pop(item_id, None)
             
 
             # -----------------------------------------------
