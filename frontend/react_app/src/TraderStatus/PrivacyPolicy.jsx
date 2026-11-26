@@ -1,15 +1,15 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import Header from "../ui/Header";
+import NHeader from "../Home/NHeader";
 import Footer from "../ui/Footer";
-import styles from "./styles/PrivacyPolicy.css";
+import styles from "./styles/PrivacyPolicy.module.css";
 
 const PrivacyPolicy = () => {
     const lastUpdated = "November 25, 2026";
 
     return (
         <>
-            <Header />
+            <NHeader />
 
             <main className={styles.page}>
 
@@ -504,3 +504,24 @@ const PrivacyPolicy = () => {
 };
 
 export default PrivacyPolicy;
+
+
+
+
+// import React from "react";
+
+// const PrivacyPolicy = () => {
+//     return (
+//         <div style={{
+//             background: "#f4f5f7",
+//             minHeight: "100vh",
+//             padding: "50px",
+//             color: "#171b20"
+//         }}>
+//             <h1>SmartNotes Privacy Policy</h1>
+//             <p>If you can see this, the route is working correctly.</p>
+//         </div>
+//     );
+// };
+
+// export default PrivacyPolicy;

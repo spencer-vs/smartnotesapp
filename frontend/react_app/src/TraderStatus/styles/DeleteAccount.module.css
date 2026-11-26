@@ -1,0 +1,277 @@
+.page {
+    min-height: 75vh;
+    padding: 75px 20px;
+    background: #f4f5f7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+.card {
+    position: relative;
+    padding: 45px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.05);
+    text-align: center;
+}
+
+.icon,
+.warningIcon,
+.successIcon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.warningIcon {
+    background: #fff3e0;
+    color: #e09b00;
+}
+
+.successIcon {
+    background: #e6f7ec;
+    color: #229c55;
+}
+
+.card h1 {
+    margin: 0 0 15px;
+    color: #202321;
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.card > p {
+    color: #626970;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.introduction {
+    margin-bottom: 30px;
+}
+
+.information {
+    margin-top: 30px;
+    padding: 25px;
+    background: #f8f9fa;
+    border-radius: 9px;
+    text-align: left;
+}
+
+.information h2 {
+    margin: 0 0 18px;
+    color: #292e32;
+    font-size: 17px;
+}
+
+.information ul {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.information li {
+    margin-bottom: 12px;
+    color: #626970;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.information li::marker {
+    color: #c6a900;
+}
+
+.notice {
+    margin-top: 22px;
+    padding: 18px;
+    background: #fff8e5;
+    border-left: 4px solid #d6b500;
+    border-radius: 5px;
+    color: #665722;
+    font-size: 13px;
+    line-height: 1.8;
+    text-align: left;
+}
+
+.privacyText {
+    margin: 25px 0 !important;
+}
+
+.privacyText a {
+    color: #a68d00;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.privacyText a:hover {
+    text-decoration: underline;
+}
+
+.deleteButton,
+.primaryButton {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 14px 25px;
+    border: none;
+    border-radius: 7px;
+    background: #d93636;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.deleteButton:hover {
+    background: #b92727;
+}
+
+.deleteButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.primaryButton {
+    background: #202321;
+}
+
+.primaryButton:hover {
+    background: #3b423e;
+}
+
+.secondaryButton {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 14px 25px;
+    border: 1px solid #d7dadd;
+    border-radius: 7px;
+    color: #333a40;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.error {
+    margin: 20px 0;
+    padding: 13px;
+    background: #fff0f0;
+    border-radius: 6px;
+    color: #c62828;
+    font-size: 13px;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.confirmation {
+    width: 100%;
+    max-width: 430px;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.confirmation h2 {
+    margin: 0 0 15px;
+    color: #202321;
+    font-size: 21px;
+}
+
+.confirmation p {
+    color: #626970;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.confirmationActions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.cancelButton,
+.confirmDeleteButton {
+    padding: 12px 17px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cancelButton {
+    background: #eeeeee;
+    color: #333333;
+}
+
+.confirmDeleteButton {
+    background: #d93636;
+    color: #ffffff;
+}
+
+.confirmDeleteButton:disabled,
+.cancelButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .page {
+        padding: 45px 15px;
+    }
+
+    .card {
+        padding: 30px 20px;
+    }
+
+    .card h1 {
+        font-size: 24px;
+    }
+
+    .information {
+        padding: 20px;
+    }
+
+    .actions,
+    .confirmationActions {
+        flex-direction: column;
+    }
+
+    .actions a,
+    .confirmationActions button {
+        width: 100%;
+    }
+}

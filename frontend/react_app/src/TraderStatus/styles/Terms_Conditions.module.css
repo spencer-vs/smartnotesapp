@@ -1,0 +1,198 @@
+.page {
+    min-height: 100vh;
+    background: #f4f5f7;
+    padding: 65px 20px 90px;
+    color: #252a30;
+}
+
+.document {
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 55px 65px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.05);
+}
+
+.header {
+    padding-bottom: 35px;
+    margin-bottom: 35px;
+    border-bottom: 1px solid #e8e9eb;
+}
+
+.label {
+    display: inline-block;
+    margin-bottom: 15px;
+    color: #b69b00;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.header h1 {
+    margin: 0 0 12px;
+    color: #202321;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.lastUpdated {
+    margin: 0 0 25px;
+    color: #85898e;
+    font-size: 13px;
+}
+
+.introduction {
+    margin: 0;
+    color: #555d64;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.section {
+    margin-bottom: 36px;
+}
+
+.section h2 {
+    margin: 0 0 17px;
+    color: #202321;
+    font-size: 21px;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+.section h3 {
+    margin: 25px 0 12px;
+    color: #343a40;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.section p {
+    margin: 0 0 14px;
+    color: #555d64;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.section ul {
+    margin: 10px 0 18px;
+    padding-left: 25px;
+}
+
+.section li {
+    margin-bottom: 10px;
+    padding-left: 5px;
+    color: #555d64;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.section li::marker {
+    color: #c6a900;
+}
+
+.contactSection {
+    margin-bottom: 25px;
+}
+
+.contactBox {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 22px;
+    padding: 22px 25px;
+    background: #f8f8f3;
+    border-left: 4px solid #d6bb00;
+    border-radius: 6px;
+}
+
+.contactLabel {
+    color: #777d81;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.contactBox a {
+    width: fit-content;
+    color: #252a30;
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.contactBox a:hover {
+    color: #b69b00;
+}
+
+.closing {
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid #e8e9eb;
+    color: #777d81;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .page {
+        padding: 40px 15px 60px;
+    }
+
+    .document {
+        padding: 40px 30px;
+    }
+
+    .header h1 {
+        font-size: 31px;
+    }
+
+    .section h2 {
+        font-size: 19px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .page {
+        padding: 25px 10px 45px;
+    }
+
+    .document {
+        padding: 30px 20px;
+        border-radius: 9px;
+    }
+
+    .header {
+        padding-bottom: 25px;
+        margin-bottom: 28px;
+    }
+
+    .header h1 {
+        font-size: 27px;
+    }
+
+    .introduction,
+    .section p,
+    .section li {
+        font-size: 13px;
+    }
+
+    .section h2 {
+        font-size: 18px;
+    }
+
+    .section h3 {
+        font-size: 15px;
+    }
+
+    .contactBox {
+        padding: 18px;
+    }
+}
