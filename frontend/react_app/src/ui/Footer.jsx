@@ -51,7 +51,7 @@ const Footer = () => {
 
 
                     <p className={styles.tagline}>
-                        Your smart companion
+                        Your smart Friend
                         <br />
                         for learning and productivity.
                     </p>
