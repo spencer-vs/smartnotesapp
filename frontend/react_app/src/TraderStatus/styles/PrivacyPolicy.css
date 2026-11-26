@@ -1,0 +1,273 @@
+/* PAGE BACKGROUND */
+
+.page {
+    min-height: 100vh;
+    padding: 60px 20px;
+    box-sizing: border-box;
+    background: #f4f5f7;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* DOCUMENT CONTAINER */
+
+.document {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 65px 75px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.07);
+    box-sizing: border-box;
+}
+
+
+/* HEADING */
+
+.heading {
+    padding-bottom: 35px;
+    border-bottom: 2px solid #e8e8e8;
+}
+
+.label {
+    display: inline-block;
+    color: #b18b23;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.heading h1 {
+    color: #171b20;
+    font-size: 42px;
+    margin: 0 0 15px;
+    font-weight: 800;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 700px;
+}
+
+.updated {
+    margin-top: 20px;
+    color: #888;
+    font-size: 13px;
+}
+
+
+/* INTRODUCTION */
+
+.introduction {
+    padding: 30px 0;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.introduction p {
+    color: #444;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+
+/* SECTIONS */
+
+.section {
+    padding: 30px 0;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.section h2 {
+    color: #171b20;
+    font-size: 23px;
+    margin: 0 0 22px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.section h3 {
+    color: #a17b1b;
+    font-size: 17px;
+    margin: 28px 0 12px;
+    font-weight: 700;
+}
+
+.section p {
+    color: #505050;
+    font-size: 15px;
+    line-height: 1.9;
+    margin: 12px 0;
+}
+
+.section ul {
+    padding-left: 25px;
+    margin: 15px 0;
+}
+
+.section li {
+    color: #505050;
+    font-size: 15px;
+    line-height: 1.9;
+    padding-left: 5px;
+    margin-bottom: 7px;
+}
+
+
+/* LINKS */
+
+.inlineLink {
+    display: inline-block;
+    color: #a17b1b;
+    font-weight: bold;
+    text-decoration: none;
+    margin: 8px 0 15px;
+}
+
+.inlineLink:hover {
+    color: #171b20;
+    text-decoration: underline;
+}
+
+
+/* CONTACT BOX */
+
+.contactBox {
+    margin-top: 25px;
+    padding: 25px;
+    background: #171b20;
+    border-left: 4px solid #d4af37;
+    border-radius: 6px;
+}
+
+.contactBox h3 {
+    color: #d4af37;
+    font-size: 20px;
+    margin: 0 0 10px;
+}
+
+.contactBox p {
+    color: #cccccc;
+    margin-bottom: 12px;
+}
+
+.contactBox a {
+    color: #d4af37;
+    font-size: 16px;
+    font-weight: bold;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.contactBox a:hover {
+    color: #ffffff;
+}
+
+
+/* BOTTOM NOTE */
+
+.bottomNote {
+    padding-top: 30px;
+    text-align: center;
+}
+
+.bottomNote p {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+    .page {
+        padding: 40px 18px;
+    }
+
+    .document {
+        padding: 45px 40px;
+    }
+
+    .heading h1 {
+        font-size: 35px;
+    }
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .page {
+        padding: 20px 10px;
+    }
+
+    .document {
+        padding: 30px 20px;
+        border-radius: 9px;
+    }
+
+    .heading {
+        padding-bottom: 25px;
+    }
+
+    .heading h1 {
+        font-size: 29px;
+    }
+
+    .subtitle {
+        font-size: 14px;
+    }
+
+    .section {
+        padding: 25px 0;
+    }
+
+    .section h2 {
+        font-size: 20px;
+    }
+
+    .section h3 {
+        font-size: 16px;
+    }
+
+    .section p,
+    .section li,
+    .introduction p {
+        font-size: 14px;
+        line-height: 1.85;
+    }
+
+    .contactBox {
+        padding: 20px;
+    }
+
+    .contactBox a {
+        font-size: 14px;
+    }
+
+}
+
+
+/* SMALL PHONES */
+
+@media (max-width: 360px) {
+
+    .document {
+        padding: 25px 15px;
+    }
+
+    .heading h1 {
+        font-size: 25px;
+    }
+
+    .section h2 {
+        font-size: 18px;
+    }
+
+}

@@ -737,3 +737,28 @@
     }
 
 }
+
+
+.legalLinks {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.legalLinks .privacy {
+    margin-bottom: 0;
+}
+
+@media (max-width: 1000px) {
+    .legalLinks {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 700px) {
+    .legalLinks {
+        align-items: center;
+    }
+}

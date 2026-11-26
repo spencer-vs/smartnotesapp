@@ -37,7 +37,9 @@ import Callback from './Subscription/Callback'
 import Quizzes from './Quiz/Quizzes';
 import SavedQuizzes from './Quiz/QuizDetail'
 import Quiz from './Quiz/Quiz';
-
+import PrivacyPolicy from './TraderStatus/PrivacyPolicy';
+import Terms_Conditions from './TraderStatus/Terms_Conditions';
+import DeleteAccount from './TraderStatus/DeleteAccount'
 
 
 
@@ -83,7 +85,9 @@ const App = () => {
       <Route path='payment/callback' element={<ProtectedRoute><Callback /></ProtectedRoute>}></Route>
       <Route path='/quiz/:sourceType/:sourceId' element={<ProtectedRoute><Quiz /></ProtectedRoute>}></Route>
       <Route path='/quizzes' element={<ProtectedRoute><Quizzes /></ProtectedRoute>}></Route>
-      <Route path='/saved_quizzes/:quiz_id' element={<ProtectedRoute><SavedQuizzes /></ProtectedRoute>}></Route>
+      <Route path='/privacy-policy' element={<PrivacyPolicy />}></Route>
+      <Route path='/terms-and-conditions' element={<Terms_Conditions />}></Route>
+      <Route path='/delete-account' element={<DeleteAccount />}></Route>
       
 
 

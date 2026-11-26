@@ -144,12 +144,21 @@ const Footer = () => {
                     </p>
 
 
-                    <NavLink
-                        to="/privacy-policy"
-                        className={styles.privacy}
-                    >
-                        Privacy Policy
-                    </NavLink>
+                    <div className={styles.legalLinks}>
+
+                        <NavLink to="/privacy-policy" className={styles.privacy}>
+                            Privacy Policy
+                        </NavLink>
+
+                        <NavLink to="/terms-and-conditions" className={styles.privacy}>
+                            Terms & Conditions
+                        </NavLink>
+
+                        <NavLink to="/delete-account" className={styles.privacy}>
+                            Delete Account
+                        </NavLink>
+
+                    </div>
 
 
                     {/* =========================
