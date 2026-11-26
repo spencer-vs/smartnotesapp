@@ -70,16 +70,16 @@ const NHeader = () => {
                             }>Home</NavLink></li>
                 <li className={styles.navItem}><NavLink onClick={toggleMenu} to="/display_task/" className={({ isActive }) =>
                            `${styles.navLink} ${isActive ? styles.active : ''}`
-                            }>Task</NavLink></li>
+                            }>Tasks</NavLink></li>
                 <li className={styles.navItem}><NavLink onClick={toggleMenu} to="/lecturenotes" className={({ isActive }) =>
                                            `${styles.navLink} ${isActive ? styles.active : ''}`
                                             }>Audio</NavLink></li>
                 <li className={styles.navItem}><NavLink onClick={toggleMenu} to="/tutorials" className={({ isActive }) =>
                            `${styles.navLink} ${isActive ? styles.active : ''}`
-                            }>Youtube</NavLink></li>
+                            }>Youtubes</NavLink></li>
                  <li className={styles.navItem}><NavLink onClick={toggleMenu} to="/quizzes" className={({ isActive }) =>
                            `${styles.navLink} ${isActive ? styles.active : ''}`
-                            }>Quizzes</NavLink></li>
+                            }>Quizzess</NavLink></li>
               </>
             ) : (
                   <>
