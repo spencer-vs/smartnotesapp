@@ -43,6 +43,11 @@ import smtplib
 import socket
 from django.core.mail import get_connection
 from .permissions import HasPremiumSubscription, HasTestingAccess
+from .credit_services import (
+    consume_credit,
+    get_or_create_credit_balance,
+    InsufficientCredits,
+)
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -3029,7 +3034,7 @@ def cancel_subscription(request):
     
     
 @api_view(["POST"])
-@permission_classes([IsAuthenticated, HasPremiumSubscription])
+@permission_classes([IsAuthenticated, HasTestingAccess])
 def generate_quiz_view(request):
 
     try:
@@ -3182,7 +3187,9 @@ def generate_quiz_view(request):
                 },
                 status=500
             )
-
+            
+            
+       
         # -----------------------------------
         # Save quiz
         # -----------------------------------
@@ -3203,6 +3210,39 @@ def generate_quiz_view(request):
                 },
                 status=500
             )
+            
+            
+        # -----------------------------------
+        # Deduct one quiz credit
+        # -----------------------------------
+        
+        usage_key = f"quiz:{quiz.id}:usage"
+        
+        try:
+            consume_credit(
+                user=request.user,
+                feature="quiz",
+                idempotency_key=usage_key,
+            )
+        
+        except InsufficientCredits:
+            # Do not keep a quiz that the user could not pay for.
+            quiz.delete()
+        
+            balance = get_or_create_credit_balance(request.user)
+        
+            return Response(
+                {
+                    "error": (
+                        "You have no quiz credits remaining. "
+                            "Please purchase a package to continue."
+                            ),
+                            "code": "insufficient_quiz_credits",
+                            "quiz_credits": balance.quiz_credits,
+                        },
+                        status=402
+                    )
+        
 
         # -----------------------------------
         # Prepare questions for frontend
@@ -3267,7 +3307,7 @@ def generate_quiz_view(request):
         
         
 @api_view(["POST"])
-@permission_classes([IsAuthenticated, HasPremiumSubscription])
+@permission_classes([IsAuthenticated, HasTestingAccess])
 def submit_quiz_view(request, quiz_id):
     try:
         with transaction.atomic():
@@ -3797,7 +3837,7 @@ def saved_quizzes_view(request):
         
         
 @api_view(["POST"])
-@permission_classes([IsAuthenticated, HasPremiumSubscription])
+@permission_classes([IsAuthenticated, HasTestingAccess])
 def retake_quiz_view(request, quiz_id):
 
     try:

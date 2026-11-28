@@ -56,123 +56,123 @@ class HasTestingAccess(BasePermission):
         })
 
 
-class HasPremiumSubscription(BasePermission):
+# class HasPremiumSubscription(BasePermission):
 
-    def has_permission(self, request, view):
+#     def has_permission(self, request, view):
 
-        try:
-            subscription = request.user.subscription
+#         try:
+#             subscription = request.user.subscription
 
-        except Exception:
-            raise PermissionDenied({
-                "detail": (
-                    "You need a SmartNotes Premium subscription "
-                    "to use this feature."
-                ),
-                "code": "subscription_required",
-            })
+#         except Exception:
+#             raise PermissionDenied({
+#                 "detail": (
+#                     "You need a SmartNotes Premium subscription "
+#                     "to use this feature."
+#                 ),
+#                 "code": "subscription_required",
+#             })
 
-        now = timezone.now()
+#         now = timezone.now()
 
-        # -----------------------------------
-        # Automatically expire old subscription
-        # -----------------------------------
+#         # -----------------------------------
+#         # Automatically expire old subscription
+#         # -----------------------------------
 
-        if (
-            subscription.status == "active"
-            and subscription.subscription_end
-            and subscription.subscription_end <= now
-        ):
-            subscription.status = "expired"
-            subscription.cancel_at_period_end = False
+#         if (
+#             subscription.status == "active"
+#             and subscription.subscription_end
+#             and subscription.subscription_end <= now
+#         ):
+#             subscription.status = "expired"
+#             subscription.cancel_at_period_end = False
 
-            subscription.save(
-               update_fields=[
-                "status",
-                "cancel_at_period_end",
-                "updated_at",
-                ]
-            )
+#             subscription.save(
+#                update_fields=[
+#                 "status",
+#                 "cancel_at_period_end",
+#                 "updated_at",
+#                 ]
+#             )
 
-        # -----------------------------------
-        # Active trial
-        # -----------------------------------
+#         # -----------------------------------
+#         # Active trial
+#         # -----------------------------------
 
-        if subscription.status == "trial":
+#         if subscription.status == "trial":
 
-            if subscription.trial_end > now:
-                return True
+#             if subscription.trial_end > now:
+#                 return True
 
-            # Trial has expired
-            subscription.status = "expired"
-            subscription.cancel_at_period_end = False
+#             # Trial has expired
+#             subscription.status = "expired"
+#             subscription.cancel_at_period_end = False
 
-            subscription.save(
-               update_fields=[
-                 "status",
-                 "cancel_at_period_end",
-                 "updated_at",
-                ]
-            )
+#             subscription.save(
+#                update_fields=[
+#                  "status",
+#                  "cancel_at_period_end",
+#                  "updated_at",
+#                 ]
+#             )
 
-            raise PermissionDenied({
-                "detail": (
-                    "Your free trial has expired. "
-                    "Upgrade to Premium to continue using "
-                    "SmartNotes AI features."
-                ),
-                "code": "trial_expired",
-            })
+#             raise PermissionDenied({
+#                 "detail": (
+#                     "Your free trial has expired. "
+#                     "Upgrade to Premium to continue using "
+#                     "SmartNotes AI features."
+#                 ),
+#                 "code": "trial_expired",
+#             })
 
-        # -----------------------------------
-        # Active subscription
-        # -----------------------------------
+#         # -----------------------------------
+#         # Active subscription
+#         # -----------------------------------
 
-        if subscription.status == "active":
+#         if subscription.status == "active":
 
-            if (
-                subscription.subscription_end
-                and subscription.subscription_end > now
-            ):
-                return True
+#             if (
+#                 subscription.subscription_end
+#                 and subscription.subscription_end > now
+#             ):
+#                 return True
 
-        # -----------------------------------
-        # Expired subscription
-        # -----------------------------------
+#         # -----------------------------------
+#         # Expired subscription
+#         # -----------------------------------
 
-        if subscription.status == "expired":
+#         if subscription.status == "expired":
 
-            raise PermissionDenied({
-                "detail": (
-                    "Your subscription has expired. "
-                    "Upgrade your plan to continue using "
-                    "this feature."
-                ),
-                "code": "subscription_expired",
-            })
+#             raise PermissionDenied({
+#                 "detail": (
+#                     "Your subscription has expired. "
+#                     "Upgrade your plan to continue using "
+#                     "this feature."
+#                 ),
+#                 "code": "subscription_expired",
+#             })
 
-        # -----------------------------------
-        # Cancelled subscription
-        # -----------------------------------
+#         # -----------------------------------
+#         # Cancelled subscription
+#         # -----------------------------------
 
-        if subscription.status == "cancelled":
+#         if subscription.status == "cancelled":
 
-            raise PermissionDenied({
-                "detail": (
-                    "Your subscription is no longer active. "
-                    "Please choose a new plan to continue."
-                ),
-                "code": "subscription_cancelled",
-            })
+#             raise PermissionDenied({
+#                 "detail": (
+#                     "Your subscription is no longer active. "
+#                     "Please choose a new plan to continue."
+#                 ),
+#                 "code": "subscription_cancelled",
+#             })
 
-        # -----------------------------------
-        # Anything else
-        # -----------------------------------
+#         # -----------------------------------
+#         # Anything else
+#         # -----------------------------------
 
-        raise PermissionDenied({
-            "detail": (
-                "This feature requires an active "
-                "SmartNotes Premium subscription."
-            ),
-            "code": "subscription_required",
-        })
+#         raise PermissionDenied({
+#             "detail": (
+#                 "This feature requires an active "
+#                 "SmartNotes Premium subscription."
+#             ),
+#             "code": "subscription_required",
+#         })
