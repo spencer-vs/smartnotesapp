@@ -13,7 +13,7 @@ from groq import Groq
 from langdetect import detect
 
 from .models import Tutorial
-from .permissions import HasPremiumSubscription, HasTestingAccess
+from .permissions import HasTestingAccess
 from .credit_services import (
     get_or_create_credit_balance,
     consume_credit,

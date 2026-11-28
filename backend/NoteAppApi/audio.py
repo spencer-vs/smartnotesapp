@@ -15,7 +15,7 @@ from .credit_services import (
     refund_credit,
     InsufficientCredits,
 )
-from .permissions import HasPremiumSubscription, HasTestingAccess
+from .permissions import HasTestingAccess
 
 
 # ============================================================

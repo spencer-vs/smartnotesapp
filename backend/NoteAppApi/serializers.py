@@ -79,54 +79,7 @@ class TutorialSerializer(serializers.ModelSerializer):
     # read_only_fields = ["created_at"]
     
     
-from rest_framework import serializers
-from .models import Subscription
 
 
-class SubscriptionSerializer(serializers.ModelSerializer):
 
-    plan_name = serializers.CharField(
-        source="get_plan_display",
-        read_only=True
-    )
 
-    status_name = serializers.CharField(
-        source="get_status_display",
-        read_only=True
-    )
-    
-    
-    
-    
-
-    class Meta:
-        model = Subscription
-
-        fields = [
-            "plan",
-            "plan_name",
-
-            "status",
-            "status_name",
-
-            "premium",
-            "days_left",
-
-            "trial_start",
-            "trial_end",
-
-            "subscription_start",
-            "subscription_end",
-            
-            "renewal_date",
-            
-            "cancelled_at",
-            "cancel_at_period_end",
-
-            "is_trial",
-            "is_active",
-            "is_expired",
-            "is_cancelled",
-        ]
-        
-   

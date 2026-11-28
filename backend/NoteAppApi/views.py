@@ -1,11 +1,11 @@
 from django.shortcuts import render
-from .serializers import NoteSerializer, ContactSerializer, TaskSerializer, LectureSerializer, TutorialSerializer, SubscriptionSerializer, TaskItemSerializer
+from .serializers import NoteSerializer, ContactSerializer, TaskSerializer, LectureSerializer, TutorialSerializer, TaskItemSerializer
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.contrib.auth import get_user_model
-from .models import Note, Contact, Tutorial, Subscription,  Quiz, QuizQuestion, QuizAnswer, PackagePurchase, UserCreditBalance, CreditTransaction, Task, TaskItem
+from .models import Note, Contact, Tutorial, Quiz, QuizQuestion, QuizAnswer, PackagePurchase, UserCreditBalance, CreditTransaction, Task, TaskItem
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.serializers import ModelSerializer
 from django.db.models import Q
@@ -42,7 +42,7 @@ import resend
 import smtplib
 import socket
 from django.core.mail import get_connection
-from .permissions import HasPremiumSubscription, HasTestingAccess
+from .permissions import HasTestingAccess
 from .credit_services import (
     consume_credit,
     get_or_create_credit_balance,
@@ -51,7 +51,6 @@ from .credit_services import (
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
-from .subscription import user_has_premium
 from django.utils import timezone
 import hashlib
 import hmac
