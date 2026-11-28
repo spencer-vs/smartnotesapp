@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Note, Contact, Task, TaskItem, Lecture, Tutorial, Subscription, Quiz, QuizAnswer, QuizQuestion, Package, PackagePurchase, UserCreditBalance, CreditTransaction
+from .models import Note, Contact, Task, TaskItem, Lecture, Tutorial, Quiz, QuizAnswer, QuizQuestion, Package, PackagePurchase, UserCreditBalance, CreditTransaction
 
 # Register your models here.
 @admin.register(Note)
@@ -130,27 +130,27 @@ class TutorialAdmin(admin.ModelAdmin):
     
     
 
-@admin.register(Subscription)
-class SubscriptionAdmin(admin.ModelAdmin):
-    list_display = (
-        "user",
-        "status",
-        "trial_end",
-        "subscription_end",
-    )
+# @admin.register(Subscription)
+# class SubscriptionAdmin(admin.ModelAdmin):
+#     list_display = (
+#         "user",
+#         "status",
+#         "trial_end",
+#         "subscription_end",
+#     )
 
-    list_filter = (
-        "status",
-    )
+#     list_filter = (
+#         "status",
+#     )
 
-    search_fields = (
-        "user__username",
-        "user__email",
-    )
+#     search_fields = (
+#         "user__username",
+#         "user__email",
+#     )
 
-    ordering = (
-        "-created_at",
-    )
+#     ordering = (
+#         "-created_at",
+#     )
     
     
 

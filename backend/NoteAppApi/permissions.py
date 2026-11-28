@@ -1,6 +1,6 @@
 from rest_framework.permissions import BasePermission
-from .models import Subscription
-from .subscription import has_premium_access
+# from .models import Subscription
+# from .subscription import has_premium_access
 from rest_framework.exceptions import PermissionDenied
 from django.utils import timezone
 from django.conf import settings
