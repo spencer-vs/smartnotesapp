@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import api from "../api/axios";
 import NHeader from "../Home/NHeader";
@@ -8,25 +8,54 @@ import styles from "./styles/DeleteAccount.module.css";
 
 const DeleteAccount = () => {
     const { auth, logout } = useContext(AuthContext);
-    const navigate = useNavigate();
 
     const [showConfirmation, setShowConfirmation] = useState(false);
+    const [currentPassword, setCurrentPassword] = useState("");
     const [deleting, setDeleting] = useState(false);
     const [error, setError] = useState("");
     const [deleted, setDeleted] = useState(false);
 
+    const openConfirmation = () => {
+        setError("");
+        setCurrentPassword("");
+        setShowConfirmation(true);
+    };
+
+    const closeConfirmation = () => {
+        if (deleting) return;
+
+        setShowConfirmation(false);
+        setCurrentPassword("");
+        setError("");
+    };
+
     const handleDeleteAccount = async () => {
+        if (!currentPassword.trim()) {
+            setError("Please enter your current password.");
+            return;
+        }
+
         try {
             setDeleting(true);
             setError("");
 
-            await api.delete("/auth/user/");
+            await api.delete("/auth/user/", {
+                data: {
+                    current_password: currentPassword
+                }
+            });
 
-            logout();
+            setShowConfirmation(false);
+            setCurrentPassword("");
+
             setDeleted(true);
+            logout();
 
         } catch (err) {
-            console.error("Account deletion failed:", err);
+            console.error(
+                "Account deletion failed:",
+                err.response?.data || err
+            );
 
             setError(
                 err.response?.data?.detail ||
@@ -35,7 +64,6 @@ const DeleteAccount = () => {
 
         } finally {
             setDeleting(false);
-            setShowConfirmation(false);
         }
     };
 
@@ -152,15 +180,9 @@ const DeleteAccount = () => {
                                 </Link>.
                             </p>
 
-                            {error && (
-                                <div className={styles.error}>
-                                    {error}
-                                </div>
-                            )}
-
                             <button
                                 className={styles.deleteButton}
-                                onClick={() => setShowConfirmation(true)}
+                                onClick={openConfirmation}
                                 disabled={deleting}
                             >
                                 Delete My Account
@@ -177,10 +199,43 @@ const DeleteAccount = () => {
                                             SmartNotes account?
                                         </p>
 
+                                        <p>
+                                            For security, please enter your
+                                            current password to continue.
+                                        </p>
+
+                                        <input
+                                            type="password"
+                                            value={currentPassword}
+                                            onChange={(e) => {
+                                                setCurrentPassword(e.target.value);
+                                                setError("");
+                                            }}
+                                            placeholder="Enter your current password"
+                                            autoComplete="current-password"
+                                            disabled={deleting}
+                                            style={{
+                                                width: "100%",
+                                                padding: "12px",
+                                                marginTop: "10px",
+                                                marginBottom: "15px",
+                                                boxSizing: "border-box",
+                                                border: "1px solid #ccc",
+                                                borderRadius: "6px",
+                                                fontSize: "15px"
+                                            }}
+                                        />
+
+                                        {error && (
+                                            <div className={styles.error}>
+                                                {error}
+                                            </div>
+                                        )}
+
                                         <div className={styles.confirmationActions}>
                                             <button
                                                 className={styles.cancelButton}
-                                                onClick={() => setShowConfirmation(false)}
+                                                onClick={closeConfirmation}
                                                 disabled={deleting}
                                             >
                                                 Cancel
