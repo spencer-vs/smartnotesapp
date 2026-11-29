@@ -13,6 +13,8 @@ from django.contrib.auth import get_user_model
 from django.conf import settings
 from .serializers import RegisterSerializer, UserProfileSerializer
 from .models import CustomUser
+from rest_framework_simplejwt.views import TokenObtainPairView
+from .serializers import CustomTokenObtainPairSerializer
 
 
 User = get_user_model()
@@ -38,6 +40,10 @@ class CustomTokenRefreshView(TokenRefreshView):
                 },
                 status=status.HTTP_401_UNAUTHORIZED
             )
+            
+            
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer
 
 
 class RegisterView(APIView):
