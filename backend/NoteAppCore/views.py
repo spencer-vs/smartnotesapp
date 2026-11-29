@@ -168,19 +168,17 @@ class UserView(APIView):
             user_email = request.user.email
             username = request.user.username
 
-            print("ACCOUNT DELETION: Password verified.")
-            print("ACCOUNT DELETION: Starting database deletion.")
-
+           
             request.user.delete()
 
-            print("ACCOUNT DELETION: Database deletion successful.")
+            
 
             try:
                 send_account_deletion_email(
                    to_email=user_email,
                    username=username
                 )
-                print("ACCOUNT DELETION: Confirmation email sent.")
+                
 
             except Exception as e:
                 print("ACCOUNT DELETION EMAIL ERROR:", repr(e))
