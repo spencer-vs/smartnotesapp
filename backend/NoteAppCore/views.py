@@ -257,3 +257,15 @@ class ComplaintView(APIView):
                 {"detail": "We could not submit your complaint. Please try again later."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+
+
+
+
+
+
+
+
+
+
+
