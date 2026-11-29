@@ -150,8 +150,7 @@ class UserView(APIView):
         return Response(serializer.data, status=200)
 
     def delete(self, request):
-
-            
+        try:
             current_password = request.data.get("current_password")
 
             if not current_password:
@@ -162,33 +161,45 @@ class UserView(APIView):
 
             if not request.user.check_password(current_password):
                 return Response(
-                {"detail": "Current password is incorrect."},
-                status=400
-            )
-            
+                    {"detail": "Current password is incorrect."},
+                    status=400
+                )
+
             user_email = request.user.email
             username = request.user.username
-            
-            
+
+            print("ACCOUNT DELETION: Password verified.")
+            print("ACCOUNT DELETION: Starting database deletion.")
 
             request.user.delete()
 
+            print("ACCOUNT DELETION: Database deletion successful.")
+
             try:
                 send_account_deletion_email(
-                    to_email=user_email,
-                    username=username
+                   to_email=user_email,
+                   username=username
                 )
+                print("ACCOUNT DELETION: Confirmation email sent.")
 
             except Exception as e:
                 print("ACCOUNT DELETION EMAIL ERROR:", repr(e))
 
             return Response(
-                {
-                    "message": "Your SmartNotes account has been deleted."
-                },
-            status=200
+                {"message": "Your SmartNotes account has been deleted."},
+                status=200
             )
 
+        except Exception as e:
+            import traceback
+
+            print("ACCOUNT DELETION FAILED:")
+            traceback.print_exc()
+
+            return Response(
+            {"detail": "Account deletion failed. Please try again later."},
+            status=500
+            )
         
         
         
