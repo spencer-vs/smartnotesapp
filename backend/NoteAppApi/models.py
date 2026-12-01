@@ -547,13 +547,13 @@ class Package(models.Model):
     LEVEL_CHOICES = [
         ("basic", "Basic"),
         ("medium", "Medium"),
-        ("pro", "Pro"),
+        ("premium", "Premium"),
     ]
 
     CATEGORY_CHOICES = [
-        ("student", "Student"),
-        ("personal", "Personal"),
-        ("scholar", "Scholar"),
+        ("audio", "Audio"),
+        ("youtube", "Youtube"),
+        ("pro", "Pro"),
     ]
 
     code = models.SlugField(max_length=50, unique=True)
