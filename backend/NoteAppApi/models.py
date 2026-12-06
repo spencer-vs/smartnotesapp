@@ -545,15 +545,15 @@ class QuizAnswer(models.Model):
 class Package(models.Model):
 
     LEVEL_CHOICES = [
-        ("basic", "Basic"),
-        ("medium", "Medium"),
-        ("premium", "Premium"),
+       ("basic", "Basic"),
+       ("medium", "Medium"),
+       ("premium", "Premium"),
     ]
 
     CATEGORY_CHOICES = [
-        ("audio", "Audio"),
-        ("youtube", "Youtube"),
-        ("pro", "Pro"),
+       ("audio", "Audio"),
+       ("youtube", "YouTube"),
+       ("pro", "Scholar"),
     ]
 
     code = models.SlugField(max_length=50, unique=True)
@@ -600,8 +600,9 @@ class Package(models.Model):
         ordering = ["display_order", "id"]
 
     def __str__(self):
-        return f"{self.level.title()} {self.category.title()}"
-    
+        level = self.get_level_display()
+        category = self.get_category_display()
+        return f"{level} {category}"
     
     
     
@@ -666,6 +667,8 @@ class PackagePurchase(models.Model):
         max_length=150,
         blank=True
     )
+    
+    google_play_consumed = models.BooleanField(default=False)
 
     purchase_token = models.TextField(
         unique=True,

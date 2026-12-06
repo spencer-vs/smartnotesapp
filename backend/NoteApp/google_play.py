@@ -1,0 +1,99 @@
+import json
+from datetime import datetime, timezone as dt_timezone
+
+from django.conf import settings
+from google.oauth2 import service_account
+from googleapiclient.discovery import build
+
+
+GOOGLE_PLAY_SCOPES = [
+    "https://www.googleapis.com/auth/androidpublisher"
+]
+
+
+def get_google_play_service():
+    """Create an authenticated Google Play Developer API client."""
+
+    credentials_json = settings.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON
+
+    if not credentials_json:
+        raise ValueError(
+            "Google Play service account credentials are not configured."
+        )
+
+    credentials_info = json.loads(credentials_json)
+
+    credentials = service_account.Credentials.from_service_account_info(
+        credentials_info,
+        scopes=GOOGLE_PLAY_SCOPES,
+    )
+
+    return build(
+        "androidpublisher",
+        "v3",
+        credentials=credentials,
+        cache_discovery=False,
+    )
+
+
+def verify_product_purchase(product_id, purchase_token):
+    """Verify a one-time product purchase with Google Play."""
+
+    service = get_google_play_service()
+
+    purchase = (
+        service.purchases()
+        .products()
+        .get(
+            packageName=settings.GOOGLE_PLAY_PACKAGE_NAME,
+            productId=product_id,
+            token=purchase_token,
+        )
+        .execute()
+    )
+
+    # Confirm Google returned the expected product.
+    if purchase.get("productId") != product_id:
+        return {
+            "verified": False,
+            "purchase": purchase,
+        }
+
+    # Google purchaseState: 0 = purchased, 1 = canceled, 2 = pending.
+    if purchase.get("purchaseState") != 0:
+        return {
+            "verified": False,
+            "purchase": purchase,
+        }
+
+    purchase_time = purchase.get("purchaseTimeMillis")
+
+    purchased_at = None
+
+    if purchase_time:
+        purchased_at = datetime.fromtimestamp(
+            int(purchase_time) / 1000,
+            tz=dt_timezone.utc,
+        )
+
+    return {
+        "verified": True,
+        "purchase": purchase,
+        "order_id": purchase.get("orderId"),
+        "region_code": purchase.get("regionCode"),
+        "purchased_at": purchased_at,
+    }
+    
+    
+def consume_google_play_purchase(product_id, purchase_token):
+    """Consume a verified Google Play one-time product purchase."""
+
+    service = get_google_play_service()
+
+    service.purchases().products().consume(
+        packageName=settings.GOOGLE_PLAY_PACKAGE_NAME,
+        productId=product_id,
+        token=purchase_token,
+    ).execute()
+
+    return True

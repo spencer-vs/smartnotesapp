@@ -249,3 +249,15 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
 RESEND_API_KEY= os.getenv("RESEND_API_KEY")
 FROM_EMAIL= os.getenv("FROM_EMAIL")
 SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL")
+
+
+
+# Google Play Billing
+GOOGLE_PLAY_PACKAGE_NAME = os.getenv(
+    "GOOGLE_PLAY_PACKAGE_NAME",
+    "com.smartnotesapp.mobile"
+)
+
+GOOGLE_PLAY_SERVICE_ACCOUNT_JSON = os.getenv(
+    "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"
+)

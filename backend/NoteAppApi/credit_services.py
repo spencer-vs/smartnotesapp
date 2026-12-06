@@ -146,6 +146,13 @@ def grant_package_credits(purchase_id):
     return True
 
 
+
+
+
+
+
+
+
 @transaction.atomic
 def consume_credit(user, feature, idempotency_key):
     """

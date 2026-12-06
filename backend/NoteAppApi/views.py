@@ -5,7 +5,7 @@ from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.contrib.auth import get_user_model
-from .models import Note, Contact, Tutorial, Quiz, QuizQuestion, QuizAnswer, PackagePurchase, UserCreditBalance, CreditTransaction, Task, TaskItem
+from .models import Note, Contact, Tutorial, Quiz, QuizQuestion, QuizAnswer, PackagePurchase, UserCreditBalance, CreditTransaction, Task, TaskItem, Package
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.serializers import ModelSerializer
 from django.db.models import Q
@@ -48,8 +48,10 @@ from .permissions import HasTestingAccess
 from .credit_services import (
     consume_credit,
     get_or_create_credit_balance,
+    grant_package_credits,
     InsufficientCredits,
 )
+from NoteApp.google_play import verify_product_purchase, consume_google_play_purchase
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -70,6 +72,31 @@ User = get_user_model()
 # ==========================================
 # CREDIT BALANCE AND HISTORY
 # ==========================================
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def package_list_view(request):
+    """Return all active packages available for purchase."""
+
+    packages = Package.objects.filter(
+        is_active=True
+    ).order_by("display_order", "id")
+
+    data = [
+        {
+            "code": package.code,
+            "level": package.level,
+            "category": package.category,
+            "product_id": package.google_play_product_id,
+            "audio_credits": package.audio_credits,
+            "youtube_credits": package.youtube_credits,
+            "quiz_credits": package.quiz_credits,
+        }
+        for package in packages
+    ]
+
+    return Response(data)
+
+
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -146,6 +173,231 @@ def credit_transaction_history_view(request):
     ]
 
     return Response(data)
+
+
+
+
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def verify_package_purchase_view(request):
+    """Verify a Google Play purchase, grant credits, and consume it."""
+
+    product_id = request.data.get("product_id")
+    purchase_token = request.data.get("purchase_token")
+
+    if not product_id or not purchase_token:
+        return Response(
+            {"error": "Product ID and purchase token are required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    # Check whether this token already exists.
+    existing_purchase = PackagePurchase.objects.filter(
+        purchase_token=purchase_token
+    ).select_related("package").first()
+
+    if existing_purchase:
+        if existing_purchase.user_id != request.user.id:
+            return Response(
+                {"error": "This purchase belongs to another account."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        if existing_purchase.provider != "google_play":
+            return Response(
+                {"error": "This is not a Google Play purchase."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        package = existing_purchase.package
+
+        if (
+            existing_purchase.google_play_product_id != product_id
+            or package.google_play_product_id != product_id
+        ):
+            return Response(
+                {"error": "Purchase token does not match this package."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if existing_purchase.status in ["failed", "refunded", "revoked"]:
+            return Response(
+                {"error": "This purchase cannot be verified."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    else:
+        # Only active packages can be purchased for the first time.
+        try:
+            package = Package.objects.get(
+                google_play_product_id=product_id,
+                is_active=True,
+            )
+        except Package.DoesNotExist:
+            return Response(
+                {"error": "Invalid or inactive package."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    # Verify with Google unless this token was already verified.
+    verification_result = None
+
+    if not existing_purchase or existing_purchase.status != "verified":
+        try:
+            verification_result = verify_product_purchase(
+                product_id,
+                purchase_token,
+            )
+        except Exception:
+            return Response(
+                {"error": "Unable to verify purchase with Google Play."},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        if not verification_result.get("verified"):
+            return Response(
+                {"error": "Google Play has not confirmed this purchase."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    # Create or retrieve the purchase, then lock it before updating.
+    with transaction.atomic():
+
+        purchase, created = PackagePurchase.objects.get_or_create(
+            purchase_token=purchase_token,
+            defaults={
+                "user": request.user,
+                "package": package,
+                "provider": "google_play",
+                "status": "pending",
+                "amount_paid": package.price_ngn,
+                "currency": "NGN",
+                "google_play_product_id": product_id,
+            },
+        )
+
+        purchase = (
+            PackagePurchase.objects
+            .select_for_update()
+            .select_related("package")
+            .get(pk=purchase.pk)
+        )
+
+        # Recheck ownership and package after acquiring the lock.
+        if purchase.user_id != request.user.id:
+            return Response(
+                {"error": "This purchase belongs to another account."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        if purchase.provider != "google_play":
+            return Response(
+                {"error": "This is not a Google Play purchase."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if (
+            purchase.package_id != package.id
+            or purchase.google_play_product_id != product_id
+        ):
+            return Response(
+                {"error": "Purchase token does not match this package."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if purchase.status in ["failed", "refunded", "revoked"]:
+            return Response(
+                {"error": "This purchase cannot be verified."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Mark the purchase as verified if it hasn't already been verified.
+        if purchase.status != "verified":
+            purchase.status = "verified"
+            purchase.order_id = verification_result.get("order_id")
+            purchase.purchased_at = verification_result.get("purchased_at")
+            purchase.verified_at = timezone.now()
+
+            purchase.save(update_fields=[
+                "status",
+                "order_id",
+                "purchased_at",
+                "verified_at",
+                "updated_at",
+            ])
+
+    # Grant credits after successful verification.
+    # grant_package_credits() has its own transaction and idempotency checks.
+    grant_package_credits(purchase.id)
+
+    # Consume the purchase.
+    # The row lock prevents simultaneous requests from consuming the same
+    # purchase at the same time.
+    consumption_error = False
+
+    with transaction.atomic():
+        purchase = (
+            PackagePurchase.objects
+            .select_for_update()
+            .get(pk=purchase.id)
+        )
+
+        if not purchase.google_play_consumed:
+            try:
+                consume_google_play_purchase(
+                    purchase.google_play_product_id,
+                    purchase.purchase_token,
+                )
+
+                purchase.google_play_consumed = True
+                purchase.save(update_fields=[
+                    "google_play_consumed",
+                    "updated_at",
+                ])
+
+            except Exception:
+                consumption_error = True
+
+    # Return the appropriate result.
+    if consumption_error:
+        return Response(
+            {
+                "message": (
+                    "Purchase verified and credits granted, "
+                    "but Google Play consumption is pending."
+                ),
+                "package": package.code,
+                "credits": {
+                    "audio": package.audio_credits,
+                    "youtube": package.youtube_credits,
+                    "quiz": package.quiz_credits,
+                },
+                "consumed": False,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    return Response(
+        {
+            "message": "Purchase verified successfully.",
+            "package": package.code,
+            "credits": {
+                "audio": package.audio_credits,
+                "youtube": package.youtube_credits,
+                "quiz": package.quiz_credits,
+            },
+            "consumed": True,
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+
+
+
+
 
 
 
