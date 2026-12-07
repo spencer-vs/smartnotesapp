@@ -16,11 +16,144 @@ from .credit_services import (
     InsufficientCredits,
 )
 from .permissions import HasTestingAccess
+from mutagen import File as MutagenFile
 
 
 # ============================================================
 # AUDIO UPLOAD
 # ============================================================
+# @csrf_exempt
+# @api_view(["POST"])
+# @permission_classes([
+#     IsAuthenticated,
+#     HasTestingAccess
+# ])
+# def upload_audio(request):
+
+#     lecture = None
+#     credit_deducted = False
+#     processing_started = False
+
+#     try:
+#         audio_file = request.FILES.get("audio")
+#         title = request.data.get("title", "").strip()
+
+#         if not audio_file:
+#             return JsonResponse(
+#                 {"error": "No audio file"},
+#                 status=400
+#             )
+
+#         MAX_AUDIO_SIZE = 50 * 1024 * 1024
+
+#         if audio_file.size > MAX_AUDIO_SIZE:
+#             return JsonResponse(
+#                 {
+#                     "error": (
+#                         "Audio file is too large. "
+#                         "Maximum allowed size is 50 MB."
+#                     )
+#                 },
+#                 status=400
+#             )
+
+#         # Save the upload so we have a stable lecture ID.
+#         lecture = Lecture.objects.create(
+#             user=request.user,
+#             title=title,
+#             audio_file=audio_file,
+#             status="processing"
+#         )
+
+#         # One audio credit per lecture transcription.
+#         usage_key = f"audio:lecture:{lecture.id}:usage"
+
+#         try:
+#             consume_credit(
+#                 user=request.user,
+#                 feature="audio",
+#                 idempotency_key=usage_key,
+#             )
+            
+#             credit_deducted = True
+
+#         except InsufficientCredits:
+#             # Remove the uploaded file and database record.
+#             if lecture.audio_file:
+#                 lecture.audio_file.delete(save=False)
+
+#             lecture.delete()
+
+#             return JsonResponse(
+#                 {
+#                     "error": (
+#                         "You have no audio credits remaining. "
+#                         "Please purchase a package to continue."
+#                     ),
+#                     "code": "insufficient_audio_credits",
+#                 },
+#                 status=402
+#             )
+
+#         # Begin transcription.
+#         processing_started = True
+#         process_audio(lecture.id)
+
+#         # process_audio currently runs synchronously.
+#         # It may have completed or failed by the time it returns.
+#         lecture.refresh_from_db()
+
+#         if lecture.status == "failed":
+#             return JsonResponse(
+#                 {
+#                     "error": "Audio transcription failed.",
+#                     "lecture_id": lecture.id,
+#                     "status": lecture.status,
+#                 },
+#                 status=500
+#             )
+
+#         return JsonResponse(
+#             {
+#                 "message": "Audio transcription processed.",
+#                 "lecture_id": lecture.id,
+#                 "title": lecture.title,
+#                 "status": lecture.status,
+#             },
+#             status=200
+#         )
+
+#     except Exception as e:
+
+#         print("UPLOAD ERROR:", repr(e))
+#         traceback.print_exc()
+
+#         # Refund only if a credit was deducted but audio processing
+#         # had not started. Once processing starts, process_audio()
+#         # is responsible for handling transcription failures.
+#         if (
+#             lecture is not None
+#             and credit_deducted
+#             and not processing_started
+#         ):
+#             refund_failed_audio(
+#                 lecture,
+#                 "Audio transcription failed before processing started."
+#             )
+
+#         return JsonResponse(
+#             {"error": "Audio upload failed."},
+#             status=500
+#         )
+
+
+
+
+
+# ============================================================
+# AUDIO UPLOAD
+# ============================================================
+
 @csrf_exempt
 @api_view(["POST"])
 @permission_classes([
@@ -43,6 +176,10 @@ def upload_audio(request):
                 status=400
             )
 
+        # ----------------------------------------------------
+        # FILE SIZE VALIDATION
+        # ----------------------------------------------------
+
         MAX_AUDIO_SIZE = 50 * 1024 * 1024
 
         if audio_file.size > MAX_AUDIO_SIZE:
@@ -56,7 +193,84 @@ def upload_audio(request):
                 status=400
             )
 
-        # Save the upload so we have a stable lecture ID.
+        # ----------------------------------------------------
+        # AUDIO DURATION VALIDATION
+        # ----------------------------------------------------
+
+        MAX_AUDIO_DURATION = 60 * 60  # 1 hour in seconds
+
+        try:
+            audio_metadata = MutagenFile(audio_file)
+
+            if (
+                audio_metadata is None
+                or audio_metadata.info is None
+                or audio_metadata.info.length is None
+            ):
+                return JsonResponse(
+                    {
+                        "error": (
+                            "Unable to determine audio duration. "
+                            "Please upload a supported audio file."
+                        )
+                    },
+                    status=400
+                )
+
+            audio_duration = float(
+                audio_metadata.info.length
+            )
+
+        except Exception as duration_error:
+
+            print(
+                "❌ Audio duration detection failed:",
+                repr(duration_error)
+            )
+
+            return JsonResponse(
+                {
+                    "error": (
+                        "Unable to read this audio file. "
+                        "Please upload a valid audio recording."
+                    )
+                },
+                status=400
+            )
+
+        finally:
+            # Reset file position so Django can save the
+            # complete audio file later.
+            audio_file.seek(0)
+
+        print(
+            f"🎧 Uploaded audio duration: "
+            f"{audio_duration:.2f} seconds "
+            f"({audio_duration / 60:.2f} minutes)"
+        )
+
+        if audio_duration > MAX_AUDIO_DURATION:
+            return JsonResponse(
+                {
+                    "error": (
+                        "Audio recording exceeds the "
+                        "maximum allowed duration of 1 hour."
+                    ),
+                    "code": "audio_duration_exceeded",
+                    "maximum_duration_seconds": MAX_AUDIO_DURATION,
+                    "uploaded_duration_seconds": round(
+                        audio_duration, 2
+                    ),
+                },
+                status=400
+            )
+
+        print("✅ Audio duration validation passed.")
+
+        # ----------------------------------------------------
+        # CREATE LECTURE
+        # ----------------------------------------------------
+
         lecture = Lecture.objects.create(
             user=request.user,
             title=title,
@@ -64,7 +278,10 @@ def upload_audio(request):
             status="processing"
         )
 
-        # One audio credit per lecture transcription.
+        # ----------------------------------------------------
+        # DEDUCT AUDIO CREDIT
+        # ----------------------------------------------------
+
         usage_key = f"audio:lecture:{lecture.id}:usage"
 
         try:
@@ -73,11 +290,11 @@ def upload_audio(request):
                 feature="audio",
                 idempotency_key=usage_key,
             )
-            
+
             credit_deducted = True
 
         except InsufficientCredits:
-            # Remove the uploaded file and database record.
+
             if lecture.audio_file:
                 lecture.audio_file.delete(save=False)
 
@@ -94,12 +311,14 @@ def upload_audio(request):
                 status=402
             )
 
-        # Begin transcription.
+        # ----------------------------------------------------
+        # BEGIN TRANSCRIPTION
+        # ----------------------------------------------------
+
         processing_started = True
+
         process_audio(lecture.id)
 
-        # process_audio currently runs synchronously.
-        # It may have completed or failed by the time it returns.
         lecture.refresh_from_db()
 
         if lecture.status == "failed":
@@ -127,9 +346,6 @@ def upload_audio(request):
         print("UPLOAD ERROR:", repr(e))
         traceback.print_exc()
 
-        # Refund only if a credit was deducted but audio processing
-        # had not started. Once processing starts, process_audio()
-        # is responsible for handling transcription failures.
         if (
             lecture is not None
             and credit_deducted
@@ -144,6 +360,7 @@ def upload_audio(request):
             {"error": "Audio upload failed."},
             status=500
         )
+
         
         
 def refund_failed_audio(lecture, reason):
@@ -194,10 +411,14 @@ def process_audio(lecture_id):
 
         file_path = lecture.audio_file.path
 
-        print(
-            f"🎧 Starting audio processing "
-            f"for Lecture {lecture_id}"
-        )
+        
+
+        print("=" * 60)
+        print(f"AUDIO PROCESSING STARTED — Lecture ID: {lecture_id}")
+        print(f"Model: whisper-large-v3-turbo")
+
+        
+        print("=" * 60)
 
         # ----------------------------------------------------
         # GROQ API KEY
@@ -305,15 +526,25 @@ def process_audio(lecture_id):
 
             return
 
-        print(
-            "✅ Audio transcription completed"
+        print("=" * 60)
+        print(f"AUDIO TRANSCRIPTION COMPLETED — Lecture ID: {lecture_id}")
+        print("Model: whisper-large-v3-turbo")
+        print(f"Transcript characters: {len(transcript_text)}")
+
+        groq_request_id = getattr(
+            transcription,
+            "x_groq",
+            None
         )
 
+        if groq_request_id:
+            print("Groq request metadata:", groq_request_id)
+
         print(
-            "Transcript length:",
-            len(transcript_text),
-            "characters"
-        )
+            "Audio transcription is billed by audio duration, "
+            "not chat-completion tokens."
+            )
+        print("=" * 60)
 
         # ----------------------------------------------------
         # SAVE TRANSCRIPT
@@ -513,11 +744,17 @@ Transcript:
                     )
 
                     if response.usage:
+                        usage = response.usage
 
-                        print(
-                            "Token usage:",
-                            response.usage
-                        )
+                        print("=" * 60)
+                        print("AUDIO LECTURE NOTES — GROQ TOKEN USAGE")
+                        print("Model: openai/gpt-oss-20b")
+                        print(f"Prompt tokens: {usage.prompt_tokens}")
+                        print(f"Completion tokens: {usage.completion_tokens}")
+                        print(f"Total tokens: {usage.total_tokens}")
+                        print("=" * 60)
+                    else:
+                        print("⚠️ Groq did not return token usage information.")
 
                     return notes
 

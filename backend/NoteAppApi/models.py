@@ -691,6 +691,11 @@ class PackagePurchase(models.Model):
         null=True,
         blank=True
     )
+    
+    google_play_region = models.CharField(
+       max_length=2,
+       blank=True,
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

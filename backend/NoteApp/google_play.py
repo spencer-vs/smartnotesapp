@@ -86,10 +86,39 @@ def verify_product_purchase(product_id, purchase_token):
     
     
 def consume_google_play_purchase(product_id, purchase_token):
-    """Consume a verified Google Play one-time product purchase."""
+    """Consume a verified Google Play purchase if it hasn't been consumed."""
 
     service = get_google_play_service()
 
+    # First check the current purchase and consumption state.
+    purchase = (
+        service.purchases()
+        .products()
+        .get(
+            packageName=settings.GOOGLE_PLAY_PACKAGE_NAME,
+            productId=product_id,
+            token=purchase_token,
+        )
+        .execute()
+    )
+
+    if purchase.get("productId") != product_id:
+        raise ValueError("Google Play returned a different product ID.")
+
+    if purchase.get("purchaseState") != 0:
+        raise ValueError("Purchase is not in a completed state.")
+
+    consumption_state = purchase.get("consumptionState")
+
+    # Google has already consumed this purchase.
+    if consumption_state == 1:
+        return True
+
+    # Reject an unexpected or missing consumption state.
+    if consumption_state != 0:
+        raise ValueError("Unable to determine Google Play consumption state.")
+
+    # Consume only if it hasn't already been consumed.
     service.purchases().products().consume(
         packageName=settings.GOOGLE_PLAY_PACKAGE_NAME,
         productId=product_id,

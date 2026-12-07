@@ -22,6 +22,7 @@ import json
 import os
 import re
 import requests
+import logging
 from langdetect import detect
 from groq import Groq, RateLimitError
 from .models import Task, Lecture
@@ -63,6 +64,7 @@ import hmac
 # Create your views here.
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 
@@ -262,6 +264,31 @@ def verify_package_purchase_view(request):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+          
+            
+        region_code = verification_result.get("region_code")
+        region_code = region_code.upper() if region_code else None
+
+        if not region_code:
+            return Response(
+                {"error": "Unable to determine Google Play purchase region."},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        if region_code == "NG":
+            purchase_amount = package.price_ngn
+            purchase_currency = "NGN"
+        else:
+            purchase_amount = package.price_usd
+            purchase_currency = "USD"
+    else:
+        # Reuse the existing verified purchase's recorded pricing.
+        region_code = existing_purchase.google_play_region
+        purchase_amount = existing_purchase.amount_paid
+        purchase_currency = existing_purchase.currency
+            
+            
+        
     # Create or retrieve the purchase, then lock it before updating.
     with transaction.atomic():
 
@@ -272,9 +299,10 @@ def verify_package_purchase_view(request):
                 "package": package,
                 "provider": "google_play",
                 "status": "pending",
-                "amount_paid": package.price_ngn,
-                "currency": "NGN",
+                "amount_paid": purchase_amount,
+                "currency": purchase_currency,
                 "google_play_product_id": product_id,
+                "google_play_region": region_code,
             },
         )
 
@@ -315,6 +343,9 @@ def verify_package_purchase_view(request):
 
         # Mark the purchase as verified if it hasn't already been verified.
         if purchase.status != "verified":
+            purchase.amount_paid = purchase_amount
+            purchase.currency = purchase_currency
+            purchase.google_play_region = region_code
             purchase.status = "verified"
             purchase.order_id = verification_result.get("order_id")
             purchase.purchased_at = verification_result.get("purchased_at")
@@ -322,6 +353,9 @@ def verify_package_purchase_view(request):
 
             purchase.save(update_fields=[
                 "status",
+                "amount_paid",
+                "currency",
+                "google_play_region",
                 "order_id",
                 "purchased_at",
                 "verified_at",
@@ -358,6 +392,10 @@ def verify_package_purchase_view(request):
                 ])
 
             except Exception:
+                logger.exception(
+                    "Google Play consumption failed for purchase ID %s",
+                    purchase.id,
+                )
                 consumption_error = True
 
     # Return the appropriate result.

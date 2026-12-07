@@ -151,127 +151,6 @@ def get_transcription_proxy(video_id):
 
 
 
-# ---------------- TRANSCRIPTION ---------------- #
-# @api_view(["POST"])
-# @permission_classes([IsAuthenticated, HasTestingAccess])
-# def generate_transcript(request):
-#     """
-#     Extract a YouTube transcript, translate it to English when necessary,
-#     and save it without generating tutorial notes.
-#     """
-
-#     try:
-#         # 1. Get YouTube link
-#         yt_link = request.data.get("link")
-
-#         if not yt_link:  
-#             return JsonResponse(
-#                 {"error": "No YouTube link provided"},
-#                 status=400,
-#             )
-
-#         # 2. Extract video ID
-#         video_id = get_video_id(yt_link)
-
-#         if not video_id:
-#             return JsonResponse(
-#                 {"error": "Invalid YouTube URL"},
-#                 status=400,
-#             )
-
-#         # 3. Get video title
-#         title = get_youtube_title(video_id)
-
-#         # 4. Retrieve transcript from RapidAPI
-#         transcription = get_transcription(video_id)
-
-#         if not transcription:
-#             return JsonResponse(
-#                 {
-#                     "error": (
-#                         "A transcript could not be retrieved for "
-#                         "this YouTube video. Please try another video."
-#                     )
-#                 },
-#                 status=400,
-#             )
-
-#         # 5. Detect transcript language
-#         try:
-#             detected_language = detect(transcription)
-
-#             print(
-#                 "Detected transcript language:",
-#                 detected_language,
-#             )
-
-#         except Exception as e:
-#             print(
-#                 "Language detection failed:",
-#                 repr(e),
-#             )
-#             detected_language = None
-
-#         # 6. Translate when necessary
-#         if detected_language == "en":
-#             print(
-#                 "Transcript is already in English. "
-#                 "Skipping translation."
-#             )
-
-#             english_transcription = transcription
-
-#         else:
-#             print(
-#                 "Transcript is not English or its language "
-#                 "could not be detected. Translating to English..."
-#             )
-
-#             english_transcription = translate_transcript_to_english(
-#                 transcription
-#             )
-
-#             if not english_transcription:
-#                 return JsonResponse(
-#                     {
-#                         "error": (
-#                             "Failed to translate transcript to English"
-#                         )
-#                     },
-#                     status=500,
-#                 )
-
-#         # 7. Save transcript without generating notes
-#         new_tutorial = Tutorial.objects.create(
-#             user=request.user,
-#             youtube_title=title,
-#             youtube_link=yt_link,
-#             transcript=english_transcription,
-#             youtube_text=None,
-#         )
-
-#         # 8. Return saved transcript and record ID
-#         return JsonResponse(
-#             {
-#                 "id": new_tutorial.id,
-#                 "title": new_tutorial.youtube_title,
-#                 "video_link": new_tutorial.youtube_link,
-#                 "transcript": new_tutorial.transcript,
-#                 "text": new_tutorial.youtube_text,
-#                 "created_at": new_tutorial.created_at.isoformat(),
-#                 "message": "Transcript extracted successfully",
-#             },
-#             status=201,
-#         )
-
-#     except Exception as e:
-#         print("Transcript extraction server error:", repr(e))
-#         traceback.print_exc()
-
-#         return JsonResponse(
-#             {"error": "Server error while extracting transcript"},
-#             status=500,
-#         )
 
 
 
@@ -659,25 +538,18 @@ TRANSLATED ENGLISH TRANSCRIPT:
                 # -----------------------------------
 
                 if completion.usage:
+                    usage = completion.usage
 
-                    print(
-                        "Translation usage:"
-                    )
+                    print("=" * 60)
+                    print("YOUTUBE TRANSCRIPT TRANSLATION — GROQ TOKEN USAGE")
+                    print("Model: openai/gpt-oss-20b")
+                    print(f"Input tokens: {usage.prompt_tokens}")
+                    print(f"Output tokens: {usage.completion_tokens}")
+                    print(f"Total tokens: {usage.total_tokens}")
+                    print("=" * 60)
 
-                    print(
-                        "Input tokens:",
-                        completion.usage.prompt_tokens
-                    )
-
-                    print(
-                        "Output tokens:",
-                        completion.usage.completion_tokens
-                    )
-
-                    print(
-                        "Total tokens:",
-                        completion.usage.total_tokens
-                    )
+                else:
+                    print("Groq did not return translation token usage.")
 
                 # -----------------------------------
                 # Validate response
@@ -937,25 +809,18 @@ LECTURE NOTES:
                 # -----------------------------------
 
                 if completion.usage:
+                    usage = completion.usage
 
-                    print(
-                        "Tutorial generation usage:"
-                    )
+                    print("=" * 60)
+                    print("YOUTUBE LECTURE NOTES — GROQ TOKEN USAGE")
+                    print("Model: openai/gpt-oss-20b")
+                    print(f"Input tokens: {usage.prompt_tokens}")
+                    print(f"Output tokens: {usage.completion_tokens}")
+                    print(f"Total tokens: {usage.total_tokens}")
+                    print("=" * 60)
 
-                    print(
-                        "Input tokens:",
-                        completion.usage.prompt_tokens
-                    )
-
-                    print(
-                        "Output tokens:",
-                        completion.usage.completion_tokens
-                    )
-
-                    print(
-                        "Total tokens:",
-                        completion.usage.total_tokens
-                    )
+                else:
+                    print("Groq did not return lecture-note token usage.")
 
                 # -----------------------------------
                 # Validate response
