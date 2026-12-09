@@ -56,6 +56,7 @@ urlpatterns = [
    path("credits/purchases/", package_purchase_history_view, name="package-purchase-history",),
    path("credits/transactions/", credit_transaction_history_view, name="credit-transaction-history",),
    path("credits/verify-purchase/", verify_package_purchase_view,name="verify-package-purchase",),
+   path('ping/', views.ping, name='ping'),
   
    
    

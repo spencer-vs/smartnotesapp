@@ -71,6 +71,7 @@ logger = logging.getLogger(__name__)
 
 
 
+
 # ==========================================
 # CREDIT BALANCE AND HISTORY
 # ==========================================
@@ -3243,3 +3244,14 @@ def retake_quiz_view(request, quiz_id):
             },
             status=500
         )
+        
+        
+        
+        
+        
+        
+def ping(request):
+    return JsonResponse({
+        "status": "ok",
+        "message": "SmartNotes API is running"
+    })
