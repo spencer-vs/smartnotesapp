@@ -254,8 +254,21 @@ def verify_package_purchase_view(request):
                 purchase_token,
             )
         except Exception:
+            logger.exception(
+                "Google Play purchase verification failed. Product ID: %s",
+                product_id,
+            )
+
             return Response(
-                {"error": "Unable to verify purchase with Google Play."},
+                {
+                    "success": False,
+                    "error": "google_play_verification_failed",
+                    "message": (
+                        "We received your purchase, but Google Play "
+                        "verification could not be completed. "
+                        "Please try again."
+                    ),
+                },
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 
