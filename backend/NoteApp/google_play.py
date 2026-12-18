@@ -82,6 +82,16 @@ def verify_product_purchase(product_id, purchase_token):
             )
 
             time.sleep(wait_seconds)
+            
+            logger.info(
+                "Google Play verification response. "
+                "Requested product: %s, Returned product: %s, Purchase state: %s",
+                product_id,
+                purchase.get("productId"),
+                purchase.get("purchaseState"),
+            )
+            
+            
 
     # Confirm Google returned the expected product.
     if purchase.get("productId") != product_id:
@@ -92,11 +102,18 @@ def verify_product_purchase(product_id, purchase_token):
 
     # Google purchaseState: 0 = purchased, 1 = canceled, 2 = pending.
     if purchase.get("purchaseState") != 0:
+        logger.warning(
+            "Google Play purchase is not in purchased state. "
+            "Product ID: %s, Purchase state: %s",
+            product_id,
+            purchase.get("purchaseState"),
+        )
+
         return {
             "verified": False,
             "purchase": purchase,
         }
-
+    
     purchase_time = purchase.get("purchaseTimeMillis")
 
     purchased_at = None
