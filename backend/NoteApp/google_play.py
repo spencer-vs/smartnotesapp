@@ -41,6 +41,9 @@ def get_google_play_service():
     )
 
 
+
+
+
 def verify_product_purchase(product_id, purchase_token):
     """Verify a one-time product purchase with Google Play."""
 
@@ -82,19 +85,32 @@ def verify_product_purchase(product_id, purchase_token):
             )
 
             time.sleep(wait_seconds)
-            
-            logger.info(
-                "Google Play verification response. "
-                "Requested product: %s, Returned product: %s, Purchase state: %s",
-                product_id,
-                purchase.get("productId"),
-                purchase.get("purchaseState"),
-            )
-            
-            
 
-    # Confirm Google returned the expected product.
-    if purchase.get("productId") != product_id:
+    # Log the successful Google response without exposing the purchase token.
+    logger.info(
+        "Google Play verification response: "
+        "Requested product: %s, Returned product: %s, "
+        "Purchase state: %s, Consumption state: %s, "
+        "Acknowledgement state: %s, Region: %s",
+        product_id,
+        purchase.get("productId"),
+        purchase.get("purchaseState"),
+        purchase.get("consumptionState"),
+        purchase.get("acknowledgementState"),
+        purchase.get("regionCode"),
+    )
+
+    # Google may omit productId from its response.
+    # Only reject the purchase if Google actually returns a different ID.
+    returned_product_id = purchase.get("productId")
+
+    if returned_product_id and returned_product_id != product_id:
+        logger.error(
+            "Google Play product ID mismatch. Requested: %s, Returned: %s",
+            product_id,
+            returned_product_id,
+        )
+
         return {
             "verified": False,
             "purchase": purchase,
@@ -113,7 +129,7 @@ def verify_product_purchase(product_id, purchase_token):
             "verified": False,
             "purchase": purchase,
         }
-    
+
     purchase_time = purchase.get("purchaseTimeMillis")
 
     purchased_at = None
@@ -132,7 +148,12 @@ def verify_product_purchase(product_id, purchase_token):
         "purchased_at": purchased_at,
     }
 
-    
+
+
+
+
+
+
 def consume_google_play_purchase(product_id, purchase_token):
     """Consume a verified Google Play purchase if it hasn't been consumed."""
 
