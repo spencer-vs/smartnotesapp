@@ -154,6 +154,7 @@ def verify_product_purchase(product_id, purchase_token):
 
 
 
+
 def consume_google_play_purchase(product_id, purchase_token):
     """Consume a verified Google Play purchase if it hasn't been consumed."""
 
@@ -171,21 +172,46 @@ def consume_google_play_purchase(product_id, purchase_token):
         .execute()
     )
 
-    if purchase.get("productId") != product_id:
-        raise ValueError("Google Play returned a different product ID.")
+    # Log Google's response without exposing the purchase token.
+    logger.info(
+        "Google Play consumption check: "
+        "Requested product: %s, Returned product: %s, "
+        "Purchase state: %s, Consumption state: %s",
+        product_id,
+        purchase.get("productId"),
+        purchase.get("purchaseState"),
+        purchase.get("consumptionState"),
+    )
+
+    # Google may omit productId from its response.
+    # Only reject an explicitly different product ID.
+    returned_product_id = purchase.get("productId")
+
+    if returned_product_id and returned_product_id != product_id:
+        raise ValueError(
+            "Google Play returned a different product ID."
+        )
 
     if purchase.get("purchaseState") != 0:
-        raise ValueError("Purchase is not in a completed state.")
+        raise ValueError(
+            "Purchase is not in a completed state."
+        )
 
     consumption_state = purchase.get("consumptionState")
 
     # Google has already consumed this purchase.
     if consumption_state == 1:
+        logger.info(
+            "Google Play purchase already consumed. Product ID: %s",
+            product_id,
+        )
         return True
 
     # Reject an unexpected or missing consumption state.
     if consumption_state != 0:
-        raise ValueError("Unable to determine Google Play consumption state.")
+        raise ValueError(
+            "Unable to determine Google Play consumption state."
+        )
 
     # Consume only if it hasn't already been consumed.
     service.purchases().products().consume(
@@ -193,5 +219,10 @@ def consume_google_play_purchase(product_id, purchase_token):
         productId=product_id,
         token=purchase_token,
     ).execute()
+
+    logger.info(
+        "Google Play purchase successfully consumed. Product ID: %s",
+        product_id,
+    )
 
     return True
